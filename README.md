@@ -26,7 +26,7 @@ Use `npm test` to verify inference against scikit-learn reference cases. Use `np
 
 ## Interactive views
 
-- **Walk through this prediction** opens Astra. Use the arrows to move between weather, breathing, wildlife, precautions and a hypothetical day of sustained exposure. The sky and haze are illustrations. Wildfire smoke is a manual comparison, since the models do not measure particle concentrations.
+- **Walk through this prediction** opens Astra. Use the arrows to move between weather, breathing, park plants, precautions and a hypothetical day of sustained exposure. The sky and haze are illustrations. Low shows a star field, Moderate shows only bright stars and High hides the stars. Actual visibility also depends on particles, clouds and city lights that the models do not measure.
 - **Beyond the air** sits below the archive chart. It compares the latest submitted estimate with available measurements for the same pollutant. Select **Use hour in Predict** to change the scenario from the timeline. Archive ranks are descriptive, not health or ecosystem thresholds.
 
 ## Suggested two-minute demo

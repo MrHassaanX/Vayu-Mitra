@@ -2,14 +2,8 @@ import * as T from 'three'
 import { addTrees } from './astraTrees'
 import { addCity } from './astraCity'
 import { parkPlant } from './astraPlant'
-import { parkBird } from './astraBird'
 import type { AstraConditions } from '../data/astraConditions'
 
-const moods: Record<string,[string,string,number]> = {
- clear:['#1675be','#ffedcb',.009], watch:['#567790','#f6bf98',.017],
- heat:['#3687ae','#ffd28a',.012], haze:['#807e79','#f4c59a',.029],
- compound:['#87676b','#ffac72',.034], uncertain:['#596f86','#dce5e6',.014],
-}
 const noise = `
 float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 float n(vec2 p){
@@ -29,10 +23,11 @@ vec3 stars(vec2 uv,float scale,float amount){
  vec3 tint=mix(vec3(.48,.73,1.),vec3(1.,.86,.65),h.x);
  return tint*step(1.-amount,h.z)*(.14+.86*h.y*h.y)*(exp(-r*1.7)+.06*exp(-r*.09));
 }`
-function landscape(s:T.Scene, theme:string, night:boolean) {
- const [top,horizon,density]=moods[theme]
- const fog=new T.Color(night?'#485474':horizon)
- s.fog=new T.FogExp2(fog,density)
+function landscape(s:T.Scene, conditions:AstraConditions) {
+ const {clarity,veil,density}=conditions
+ const fog=new T.Color(conditions.horizon)
+ const mist=new T.FogExp2(fog,density)
+ s.fog=mist
  const uniforms={time:{value:0}, sky:{value:new T.Color()}, horizon:{value:fog}, dark:{value:0}, clarity:{value:0},veil:{value:0}}
  const vertexShader=`varying vec3 v; void main(){vec4 w=modelMatrix*vec4(position,1.);v=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`
  function surface(geometry:T.BufferGeometry,code:string){
@@ -43,7 +38,7 @@ function landscape(s:T.Scene, theme:string, night:boolean) {
    vec3 d=normalize(v-cameraPosition);
    vec3 sun=normalize(vec3(.63,.31,-1.));
    ${code}
-   float layer=exp(-abs(d.y)*2.4)*(.68+.42*clouds(d.xz*6.+vec2(time*.022,d.y*16.)));
+   float layer=exp(-abs(d.y)*1.8)*(.57+.56*clouds(d.xz*6.+vec2(time*.06,d.y*16.)));
    c=mix(c,horizon,veil*layer);
    gl_FragColor=vec4(c,1.);
    #include <colorspace_fragment>
@@ -52,12 +47,10 @@ function landscape(s:T.Scene, theme:string, night:boolean) {
   return mesh
  }
  const dome=surface(new T.SphereGeometry(290,36,20),`
- float a=length(d-sun);
- vec3 c=mix(horizon,sky,smoothstep(-.05,.58,d.y));
- vec2 p=d.xz/max(.06,d.y)*1.15+time*.006;
- float f=clouds(p);
- c=mix(c,mix(horizon*.63,vec3(1.1),smoothstep(.51,.74,f))*(1.-dark*.91),smoothstep(.48,.6,f)*smoothstep(.0,.2,d.y));
+ vec3 c;
  if(dark>.5){
+   c=mix(horizon,sky,smoothstep(-.07,.85,d.y));
+   if(clarity>0.){
    vec2 uv=d.xz/(1.+max(0.,d.y));
    float dust=clouds(uv*13.)*.74+clouds(uv*67.)*.26;
    float axis=dot(d,normalize(vec3(.04,.63,.78)))+.13*(dust-.5);
@@ -65,12 +58,22 @@ function landscape(s:T.Scene, theme:string, night:boolean) {
    float lane=smoothstep(.006,.05,abs(axis+.2*(dust-.48)));
    float above=smoothstep(.02,.47,d.y);
    vec3 galaxy=mix(vec3(.12,.24,.54),vec3(.66,.36,.33),dust*dust)*band*(.23+.77*lane);
-   vec3 points=stars(uv,52.,.10)+.42*stars(uv,139.,.13)+(.05+.65*band)*stars(uv,360.,.18);
-   c=mix(horizon,sky,smoothstep(-.07,.85,d.y));
-   c+=above*(clarity*points+clarity*clarity*galaxy)*smoothstep(.0,.15+veil,d.y);
+   vec3 points=stars(uv,52.,clarity>.5?.10:.026);
+   if(clarity>.5){
+     points+=.42*stars(uv,139.,.13)+(.05+.65*band)*stars(uv,360.,.18);
+     points+=galaxy;
+   }
+   c+=above*clarity*points*smoothstep(.0,.15+veil,d.y);
+   }
    c+=vec3(.34,.14,.043)*(1.-clarity)*exp(-max(0.,d.y)*3.5);
  }else{
-   c+=vec3(1.,.69,.32)*(.32*exp(-a*5.)+.55*exp(-a*21.)+2.*(1.-smoothstep(.032,.035,a)));
+   float a=length(d-sun);
+   c=mix(horizon,sky,smoothstep(-.05,.58,d.y));
+   float f=clouds(d.xz/max(.06,d.y)*1.15+time*.006);
+   float direct=1.-smoothstep(.12,.8,veil);
+   c=mix(c,mix(horizon*.63,vec3(1.1),smoothstep(.51,.74,f)),direct*smoothstep(.48,.6,f)*smoothstep(.0,.2,d.y));
+   c+=direct*vec3(1.,.69,.32)*(.32*exp(-a*5.)+.55*exp(-a*21.)+2.*(1.-smoothstep(.032,.035,a)));
+   c=mix(c,horizon,veil*.44);
  }
  `)
  const river=surface(new T.PlaneGeometry(240,240),`
@@ -78,34 +81,31 @@ function landscape(s:T.Scene, theme:string, night:boolean) {
  float wave=n(p+time*.65)*.6+n(p*2.-time*.4)*.4;
  vec3 c=mix(sky*.52,horizon,clamp(.16+wave*.53+d.y,0.,1.));
  float glint=pow(max(0.,dot(normalize(d.xz),normalize(sun.xz))),28.);
- c+=mix(vec3(1.,.82,.54),vec3(.34,.46,.72),dark)*glint*(.13+step(.68,wave)*2.);
+ c+=(1.-veil)*mix(vec3(1.,.82,.54),vec3(.34,.46,.72),dark)*glint*(.13+step(.68,wave)*2.);
  `)
  river.rotation.x=-Math.PI/2
  river.position.set(40,-.78,-55)
- const mist=s.fog
- return (t:number,camera:T.Camera,mode:number,conditions:AstraConditions)=>{
-  const dark=night||mode>0
-  const compare=mode>0&&mode<4
-  const clarity=compare?[0,1,.23,.025][mode]:conditions.clarity
-  const veil=compare?[0,0,.05,.59][mode]:conditions.veil
-  uniforms.veil.value=veil
+ const nightTop=new T.Color('#03081a').lerp(new T.Color('#563f40'),veil)
+ const nightHorizon=new T.Color('#25375a').lerp(new T.Color('#ae684c'),veil)
+ const dayTop=new T.Color(conditions.sky)
+ const dayHorizon=new T.Color(conditions.horizon)
+ uniforms.clarity.value=clarity
+ uniforms.veil.value=veil
+ return (t:number,camera:T.Camera,dark:boolean)=>{
   uniforms.time.value=t
   uniforms.dark.value=Number(dark)
-  uniforms.clarity.value=clarity
-  uniforms.sky.value.set(dark?mode===1?'#03081a':'#09152f':top).lerp(new T.Color(dark?'#504056':'#9a8270'),veil)
-  fog.set(dark?mode===1?'#263960':'#404b71':horizon).lerp(new T.Color(dark?'#d08a58':'#bf8751'),veil)
+  uniforms.sky.value.copy(dark?nightTop:dayTop)
+  fog.copy(dark?nightHorizon:dayHorizon)
   mist.color.copy(fog)
-  mist.density=compare?[0,.007,.007,.032][mode]:conditions.density
   dome.position.copy(camera.position)
  }
 }
 
-export function createWalk(canvas:HTMLCanvasElement, theme:string,hour:number) {
+export function createWalk(canvas:HTMLCanvasElement, conditions:AstraConditions,hour:number) {
  const gl=new T.WebGLRenderer({canvas,antialias:true,alpha:false})
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(60,1,.04,330)
  const night=hour<6||hour>=19
- const sky=landscape(scene,theme,night)
- const bird=parkBird(scene)
+ const sky=landscape(scene,conditions)
  let seed=375
  const random=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
  const sun=new T.DirectionalLight(night?0xb2caff:0xffe1ae,night?.75:2.2)
@@ -248,13 +248,13 @@ export function createWalk(canvas:HTMLCanvasElement, theme:string,hour:number) {
  const observer=new ResizeObserver(resize)
  observer.observe(canvas)
  return {
-  render(shot:number,u:number,t:number,yaw:number,pitch:number,mode:number,conditions:AstraConditions,hot:boolean){
+  render(shot:number,u:number,t:number,yaw:number,pitch:number,preview:boolean){
    const now=performance.now()
    if(now-lastFrame>55)slowFrames++
    else slowFrames=Math.max(0,slowFrames-1)
    if(slowFrames>=5 && scale>.65){scale*=.8;resize();slowFrames=0}
    lastFrame=now
-   if(!mode&&shot===4)mode=4
+   const overlook=preview||shot===4
    const pan=u*u*(3-2*u)
    const d=shot===0?1+u*13:30+u*10
    camera.position.set(.3*Math.sin(d*.15)+.026*Math.sin(d*4),1.62+.021*Math.sin(d*8),-d)
@@ -268,20 +268,19 @@ export function createWalk(canvas:HTMLCanvasElement, theme:string,hour:number) {
     camera.position.set(.85-.55*pan,1.49-.33*pan,-42-u*2.3)
     camera.rotation.set(-.09+pitch,.66-.49*pan+yaw,0,'YXZ')
    }
-   if(mode){
-    camera.position.set(0,mode===4?3+pan*10:1.62,-58)
-    camera.rotation.set((mode===4?.17+.42*pan:.52)+pitch,-1.15+yaw,0,'YXZ')
+   if(overlook){
+    camera.position.set(0,preview?2:3+pan*10,-58)
+    camera.rotation.set((preview?.52+.03*Math.sin(t*.3):.24+.4*pan)+pitch,-1.15+yaw,0,'YXZ')
    }
-   detailLight.intensity=shot===2&&!mode?(night?.74:1.6):0
+   detailLight.intensity=shot===2&&!preview?(night?.74:1.6):0
    breeze(t)
-   bird(shot===2&&!mode,t,night||hot,hot&&!night)
-   const dark=night||mode>0
+   const dark=night||overlook
    sun.color.setHex(dark?0xb2caff:0xffe1ae)
    sun.intensity=dark?.48:2.85*(1-conditions.veil)
    ambient.color.setHex(dark?0x899ee8:0xcdeaff)
    ambient.groundColor.setHex(dark?0x564561:0xffd5ac)
-   ambient.intensity=dark?.75:1.38
-   sky(t,camera,mode,conditions)
+   ambient.intensity=dark?.75:1.38+conditions.veil*.48
+   sky(t,camera,dark)
    train.position.x=71-((t+7)*4.6)%126
    boat.position.set(24,-.56+.055*Math.sin(t*2),-27-t*.84)
    boat.rotation.z=.065*Math.sin(t*1.55)

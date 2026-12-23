@@ -11,18 +11,15 @@ const daily = {label:'WHO · 24-hour NO₂',href:'https://www.ncbi.nlm.nih.gov/b
 const mask = {label:'CDC · Masks',href:'https://www.cdc.gov/niosh/ppe/php/community-respirators-masks/types-of-respirators-and-masks.html'}
 const who = {label:'WHO · Air guidelines',href:'https://cdn.who.int/media/docs/default-source/environmental-health-impact/who_compendium_air_pollution_01042022_eo_final.pdf#page=5'}
 
-const birds={label:'Audubon · Birds',href:'https://www.audubon.org/news/the-many-ways-birds-beat-heat'}
-const wildfire={label:'CDC · Smoke',href:'https://www.cdc.gov/niosh/bulletin/2025/wildfire-smoke.html'}
 const haze={label:'EPA · Visibility',href:'https://www.epa.gov/visibility/basic-information-about-visibility'}
 
-export function astraScript(reading:SensorReading,prediction:Prediction,smoke=false) {
- const scene=astraConditions(reading,prediction,smoke)
+export function astraScript(reading:SensorReading,prediction:Prediction) {
+ const scene=astraConditions(reading,prediction)
  const r=scenarioGuidance(reading,prediction)
  const co=r.flags.includes('CO'),no2=r.flags.includes('NO₂')
  const heat=r.hotBeyondRange||(r.heatLevel??0)>=2
  const label=prediction.classification?.label
  const missing=r.missing.length>0
- const theme=r.flags.length?(heat?'compound':'haze'):heat?'heat':missing||!label?'uncertain':label==='High'?'watch':'clear'
  const {T:t,RH:rh}=reading.values
  const humid=rh!==null&&rh>=75
  const weather=[t===null?'Temperature missing':t+'°C',rh===null?'humidity missing':rh+'% humidity'].join(' · ')
@@ -41,29 +38,26 @@ export function astraScript(reading:SensorReading,prediction:Prediction,smoke=fa
   label==='High'?'Choose a quieter route away from traffic. Ease off and move to cleaner air if coughing starts.':
   label==='Moderate'?'Choose a park path away from idling cars. Slow down if breathing becomes uncomfortable.':
   'Enjoy an easy park walk. Even fresh-feeling air can contain invisible pollutants.'
- const advice=(smoke?'Avoid smoke and move to cleaner indoor air. '+(co||no2?gasAdvice:''):gasAdvice)+
+ const advice=gasAdvice+
   (heat?' Keep cool and postpone strenuous activity.':r.heatLevel===1?' Rest in shade and drink water.':'')
- const bird=scene.night?'A bird rests among the branches.':heat?'Birds may rest in shade and pant to cool down.':
-  smoke?'Smoke may harm wildlife. The bird here illustrates the habitat, not a predicted response.':'Look for birds hopping between feeding spots.'
- const leaf=smoke?'Smoke and smog can stress vegetation that provides food and shelter.':
+ const leaf=label==='Low'&&!no2?'Leaves use sunlight to produce sugars. A low pattern alone cannot tell us how much ozone the plant absorbed.':
   no2||label==='High'?'Sunlight can drive ozone formation from NOₓ and volatile compounds. Ozone can slow leaf growth and reduce wildlife habitat.':
   'Leaves provide food and shelter for wildlife. Ground-level ozone can slow photosynthesis in sensitive plants.'
- const caution=smoke?'For unavoidable outdoor smoke exposure, wear a well-fitting N95. It filters particles, never CO or NO₂.':
-  'These gases alone do not indicate an N95. It filters particles, not CO or NO₂. Particle levels are unknown.'
+ const caution='These gases alone do not indicate an N95. It filters particles, not CO or NO₂. Particle levels are unknown.'
  const hypothetical=r.no2===null?'Without an NO₂ estimate, we cannot compare sustained exposure.':
   'If NO₂ stayed at '+r.no2.toFixed(2)+' µg/m³ for 24 hours, the daily mean would be '+(r.no2>25?'above':r.no2<25?'below':'at')+' WHO’s 25 µg/m³ reference.'
  const later=no2?'Repeated exposure to elevated NO₂ may contribute to asthma and greater susceptibility to respiratory infections.':
   co?'Continuing to exercise in elevated CO can strain the heart, particularly for people with heart disease.':
   heat?'Longer activity in the heat can increase heat stress. Plan cooling breaks and check heat alerts.':
   r.no2!==null&&r.no2>25?'Repeated exposure to elevated NO₂ can increase asthma risk.':'One hour cannot establish long-term risk. Check daily readings before making this your regular route.'
- return {theme,scene,heat,chapters:[
+ return {scene,chapters:[
   {title:feel,body:weather+'. '+heatText,detail:scene.name+' illustration. '+(heat||r.heatLevel===1?r.heatAdvice:scene.view),links:[nws,haze]},
-  {title:smoke?'Breathing around smoke':no2?'Listen for a wheeze':co?'An invisible risk':'Breathing at walking pace',body:gases+'. '+(smoke?'Smoke particles can irritate your airways. Move out of the smoke.':risk),
-   detail:(co&&(no2||smoke)?'CO can reduce oxygen delivery. ':'')+'The optional breath sound illustrates walking effort. Symptoms cannot be predicted from this reading.',links:smoke?[wildfire,carbon]:[nitrogen,carbon,who]},
-  {title:heat?'Shelter under the leaves':'Life in the park',body:bird+' '+leaf,
-   detail:(nox==null?'NOₓ unavailable.':'Estimated NOₓ '+nox.toFixed(1)+' ppb.')+' Ozone and actual plant damage are unknown.',links:[plants,birds,{label:'EPA · Wildlife',href:'https://www.epa.gov/one-health/air'}]},
-  {title:smoke?'N95 for smoke particles':co||no2?'Reduce exposure first':heat?'Choose a cooler route':'Your walking plan',body:advice,
-   detail:caution,links:[mask,smoke?wildfire:air]},
+  {title:no2?'Listen for a wheeze':co?'An invisible risk':'Breathing at walking pace',body:gases+'. '+risk,
+   detail:(co&&no2?'CO can reduce oxygen delivery. ':'')+'The optional breath sound illustrates walking effort. Symptoms cannot be predicted from this reading.',links:[nitrogen,carbon,who]},
+  {title:label==='High'?'How ozone stresses plants':label==='Moderate'?'What leaves absorb':'Inside the leaves',body:leaf,
+   detail:(nox==null?'NOₓ unavailable.':'Estimated NOₓ '+nox.toFixed(1)+' ppb.')+' Ozone and actual plant damage are unknown.',links:[plants,{label:'EPA · Wildlife',href:'https://www.epa.gov/one-health/air'}]},
+  {title:co||no2?'Reduce exposure first':heat?'Choose a cooler route':'Your walking plan',body:advice,
+   detail:caution,links:[mask,air]},
   {title:'If this lasted all day',body:hypothetical,
    detail:(prediction.outsideRange.length?'Some inputs exceed training ranges. ':'')+later+' This is a hypothetical, not a forecast.',links:[co&&!no2?carbon:nitrogen,daily]}
  ]}

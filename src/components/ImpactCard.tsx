@@ -4,6 +4,27 @@ import type { ModelTarget, Prediction, RecordHour } from '../data/modelTypes'
 import { ImpactArt } from './ImpactArt'
 import '../styles/impact.css'
 
+const focus = {
+  Low: [
+    'A low pattern can still include pollutants you cannot smell.',
+    'A low hour tells us little about nutrients already lost from the soil.',
+    'A low hour can follow weeks of nitrogen buildup in a watershed.',
+    'Even on a low hour, habitat quality depends on past exposure.',
+  ],
+  Moderate: [
+    'On a walk, distance from traffic can change what you breathe.',
+    'For soil, the key question is how often nitrogen returns in rain.',
+    'Rain can carry accumulated nitrogen from the land into streams.',
+    'For plants, sunlight and the chemical mix matter alongside the pattern.',
+  ],
+  High: [
+    'For this high pattern, choose a route away from exhaust and keep exertion light.',
+    'Repeated high nitrogen oxide levels could add to acid deposition over time.',
+    'If nitrogen inputs persist, downstream waters can become nutrient-rich.',
+    'Repeated exposure to ozone can affect the plants animals depend on.',
+  ],
+}
+
 export function ImpactCard({ prediction, hours }: { prediction: Prediction; hours: RecordHour[] }) {
   const [index, setIndex] = useState(0)
   const co = prediction.regression.co?.value
@@ -45,7 +66,7 @@ export function ImpactCard({ prediction, hours }: { prediction: Prediction; hour
   const rank = comparison==null?'':comparison>=.9?'Top 10%':comparison>=.75?'Upper quarter':comparison<=.1?'Bottom 10%':comparison<=.25?'Lower quarter':'Middle half'
   function move(step:number){ setIndex(i=>(i+step+slides.length)%slides.length) }
 
-  return <section className="content-section panel impact-card" aria-labelledby="impact-title" aria-roledescription="carousel"
+  return <section className="content-section panel impact-card" data-pattern={pattern} aria-labelledby="impact-title" aria-roledescription="carousel"
     onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}}>
     <header>
       <h2 id="impact-title">Beyond the air</h2>
@@ -63,7 +84,7 @@ export function ImpactCard({ prediction, hours }: { prediction: Prediction; hour
             {rank&&<span>{rank} of archived readings</span>}
           </div>
           <h3>{slide.title}</h3>
-          <p>{slide.body}</p>
+          <p>{pattern&&<strong>{focus[pattern][index]} </strong>}{slide.body}</p>
           <p>{prediction.outsideRange.length>0?'Some inputs are outside training ranges. ':''}{slide.limit}</p>
         </div>
         <footer>

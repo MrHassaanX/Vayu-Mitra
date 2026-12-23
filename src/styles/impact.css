@@ -1,15 +1,19 @@
-.workspace .content-section.impact-card{margin-top:20px;overflow:hidden}
+.impact-card{--signal:#dce4e2;--signal-ink:#263731}
+.impact-card[data-pattern="Low"]{--signal:#63df92;--signal-ink:#092f20}
+.impact-card[data-pattern="Moderate"]{--signal:#ffda38;--signal-ink:#372900}
+.impact-card[data-pattern="High"]{--signal:#bf2434;--signal-ink:white}
+.workspace .content-section.impact-card{margin-top:20px;overflow:hidden;border-top:4px solid var(--signal)}
 .impact-card header,.impact-copy footer,.impact-topics,.impact-value{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .impact-card header{padding:14px 20px;justify-content:space-between;border-bottom:1px solid var(--line)}
 .impact-card h2{font:650 23px var(--font-display);letter-spacing:-.04em}
 .impact-topics{gap:3px}
 .impact-topics button{font-size:13px;padding:8px 13px;border-radius:30px}
-.impact-topics button[aria-pressed=true]{background:#225449;color:white}
+.impact-topics button[aria-pressed=true]{background:var(--signal);color:var(--signal-ink)}
 .impact-topics button:hover{box-shadow:inset 0 0 0 1px #7d9b88}
 .impact-body{display:grid;grid-template-columns:42% 1fr}
 .impact-art{position:relative;overflow:hidden}
 .impact-art svg{position:absolute;width:100%;height:100%}
-.impact-art span{position:absolute;bottom:14px;left:16px;color:white;background:#102e2aeb;border-radius:18px;padding:6px 11px;font:11px var(--font-mono)}
+.impact-art span{position:absolute;bottom:14px;left:16px;color:var(--signal-ink);background:var(--signal);border-radius:18px;padding:6px 11px;font:600 11px var(--font-mono)}
 .impact-copy{padding:clamp(18px,2vw,34px);display:flex;flex-direction:column;justify-content:space-between}
 .impact-copy h3{font:630 clamp(23px,2vw,33px)/1.1 var(--font-display);letter-spacing:-.035em;margin:14px 0 9px}
 .impact-value{color:var(--accent);font:12px var(--font-mono);gap:5px 12px}

@@ -2,7 +2,7 @@ import type { Pattern } from '../data/modelTypes'
 
 // Four cross-sections of the same landscape. Colour indicates the scenario, not ecosystem damage.
 export function ImpactArt({ slide, pattern }: { slide: number; pattern?: Pattern }) {
-  const sky = pattern === 'High' ? '#d99a79' : pattern === 'Moderate' ? '#efd097' : pattern === 'Low' ? '#94d9d6' : '#bbc9ca'
+  const sky = pattern === 'High' ? '#e56a62' : pattern === 'Moderate' ? '#ffda48' : pattern === 'Low' ? '#61c88d' : '#bbc9ca'
   const water = slide === 2
   const soil = slide === 1
   const y = water ? 116 : soil ? 160 : 236
@@ -21,6 +21,10 @@ export function ImpactArt({ slide, pattern }: { slide: number; pattern?: Pattern
       {Array.from({length:31},(_,i)=><use key={i} href="#impact-pine" transform={'translate('+i*18+' 6) scale('+(.3+(i*17%9)/22)+')'} color="#235950"/>)}
       <path d="M0-14Q130-39 270-9T520-19V230H0Z" fill="#77944e"/>
     </g>
+    {pattern && pattern!=='Low' && <g opacity={pattern==='High'?.46:.22} fill={sky}>
+      <path d={`M0 18 Q140 86 289 36 T520 47 V${y}H0Z`}/>
+      <path d={`M0 64 Q240 5 520 92 V${y}H0Z`}/>
+    </g>}
     {slide===0&&<>
       {Array.from({length:10},(_,i)=><g key={i} transform={'translate('+i*24+' '+(105+i*19%66)+')'}>
         <rect width="26" height="115" fill={i%2?'#426865':'#315452'}/>
