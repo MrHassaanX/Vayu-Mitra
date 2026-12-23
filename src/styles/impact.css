@@ -1,0 +1,30 @@
+.workspace .content-section.impact-card{margin-top:20px;overflow:hidden}
+.impact-card header,.impact-copy footer,.impact-topics,.impact-value{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.impact-card header{padding:14px 20px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.impact-card h2{font:650 23px var(--font-display);letter-spacing:-.04em}
+.impact-topics{gap:3px}
+.impact-topics button{font-size:13px;padding:8px 13px;border-radius:30px}
+.impact-topics button[aria-pressed=true]{background:#225449;color:white}
+.impact-topics button:hover{box-shadow:inset 0 0 0 1px #7d9b88}
+.impact-body{display:grid;grid-template-columns:42% 1fr}
+.impact-art{position:relative;overflow:hidden}
+.impact-art svg{position:absolute;width:100%;height:100%}
+.impact-art span{position:absolute;bottom:14px;left:16px;color:white;background:#102e2aeb;border-radius:18px;padding:6px 11px;font:11px var(--font-mono)}
+.impact-copy{padding:clamp(18px,2vw,34px);display:flex;flex-direction:column;justify-content:space-between}
+.impact-copy h3{font:630 clamp(23px,2vw,33px)/1.1 var(--font-display);letter-spacing:-.035em;margin:14px 0 9px}
+.impact-value{color:var(--accent);font:12px var(--font-mono);gap:5px 12px}
+.impact-copy p{font-size:14px;line-height:1.55}
+.impact-copy p+p,.impact-value span{font:12px/1.5 var(--font-body,sans-serif);color:var(--muted)}
+.impact-copy p+p{margin-top:10px}
+.impact-copy footer{margin-top:18px}
+.impact-copy footer a{margin-right:auto}
+@media(max-width:800px){
+ .impact-body{grid-template-columns:minmax(0,1fr)}
+ .impact-art{height:clamp(155px,53vw,280px)}
+ .impact-card header{padding:13px}
+ .impact-topics{width:100%}
+ .impact-topics button{padding:8px 3px;flex:1;font-size:12px}
+ .impact-copy footer{gap:6px;flex-wrap:nowrap}
+ .impact-copy footer a{font-size:11px;gap:2px}
+ .impact-copy footer .micro{font-size:10px;white-space:nowrap}
+}

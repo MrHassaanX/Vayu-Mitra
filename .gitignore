@@ -1,0 +1,12 @@
+node_modules/
+.venv/
+dist/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+*.pem
+*.key
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store

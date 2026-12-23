@@ -1,0 +1,56 @@
+.button.atmosphere-launch { margin-top:12px; border-radius:30px; padding:12px 18px; color:#faffef; background:linear-gradient(120deg,#113b34,#28715c); gap:12px; }
+.button.atmosphere-launch:hover {color:white;background:#21644e}
+.detail-dialog:has(.atmosphere-story) {inset:0;margin:auto;width:min(1160px,96vw);height:fit-content;max-height:96dvh;border-radius:18px;background:#0b191b;color:#fff}
+.detail-dialog:has(.atmosphere-story)::backdrop {background:#041115d9;backdrop-filter:blur(9px)}
+.detail-sheet:has(.atmosphere-story) {padding:0;position:relative}
+.detail-sheet:has(.atmosphere-story) h2 {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+.detail-sheet:has(.atmosphere-story) .detail-top {position:absolute;inset:16px 20px auto;z-index:2}
+.detail-sheet:has(.atmosphere-story) .eyebrow {color:white;letter-spacing:.18em;margin:0}
+.detail-sheet:has(.atmosphere-story) .eyebrow-line {background:#ccec9f}
+.detail-sheet:has(.atmosphere-story) .icon-button,.atmosphere-story button {background:#0b191b80;border:1px solid #ffffff42;color:white;border-radius:50%;display:inline-grid;place-items:center;width:36px;height:36px}
+.atmosphere-story button:hover:not(:disabled) {background:#386455}
+.atmosphere-story button:disabled {opacity:.38}
+.astra-view {position:relative;height:clamp(265px,59dvh,650px);background:linear-gradient(#214a58,#0b191b)}
+.astra-view canvas,.astra-view::after {position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.astra-view canvas:active {cursor:grabbing}
+.astra-view::after {content:'';background:linear-gradient(#03111ab5,transparent 22%,transparent 72%,#061113b8);pointer-events:none}
+.astra-view>span {position:absolute;inset:34% 12% auto;text-align:center}
+.astra-hud,.astra-panel nav {display:flex;align-items:center;gap:14px;font:12px var(--font-mono)}
+.astra-hud {position:absolute;bottom:10px;left:3%;right:3%;justify-content:space-between;z-index:1;text-shadow:0 1px 4px #000}
+.astra-hud button {width:auto;border-radius:22px;display:flex;gap:7px;padding:0 12px;font-size:11px}
+.astra-panel {padding:14px 3% 24px}
+.astra-panel nav input {flex:1;min-width:0;width:0;accent-color:#c7efa1;cursor:pointer;padding:0}
+.astra-panel nav:not(.astra-skies) button:first-child {background:#ccf2ad;color:#10291d}
+.astra-copy {display:grid;grid-template-columns: 34% 1fr;gap:5%;margin-top:18px;min-height:150px;animation:astra-in .5s ease both}
+.astra-copy span {font:12px var(--font-mono);letter-spacing:.13em;text-transform:uppercase;color:#c6eca0}
+.detail-sheet .astra-copy h3 {font:550 clamp(26px,2.6vw,40px)/1.04 var(--font-display);letter-spacing:-.04em;margin:8px 0}
+.detail-sheet .astra-copy p {color:#f0f6f2;font-size:clamp(14px,1.1vw,17px);line-height:1.48}
+.detail-sheet .astra-copy p+p {color:#bccdca}
+.astra-copy a {display:inline-block;font-size:12px;color:#c6eca0;margin-right:15px;text-decoration:underline;text-underline-offset:3px}
+@keyframes astra-in {from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(max-width:720px){
+ .astra-view {height:42dvh;min-height:218px}
+ .astra-copy {display:block;margin-top:12px}
+ .astra-panel {padding:10px 5% 18px}
+ .astra-panel nav {gap:7px}
+ .astra-hud {font-size:10px;gap:4px}
+ .astra-hud button {padding:0 7px}
+}
+@media(prefers-reduced-motion:reduce){.astra-copy {animation:none}}
+.atmosphere-story .astra-night {position:absolute;top:16px;right:68px;z-index:3;display:flex;gap:7px;border-radius:22px;width:auto;padding:0 13px;background:#09152cbb;font-size:13px}
+.astra-panel .astra-skies {gap:6px}
+.astra-panel .astra-skies button {border-radius:22px;width:auto;padding:0 15px;color:white;background:#172a30;font:500 14px var(--font-display)}
+.astra-panel .astra-skies button[aria-pressed=true] {background:#ccefae;color:#0a291c}
+.atmosphere-story .astra-audio {width:auto;height:32px;border-radius:22px;padding:0 14px;font-size:13px;margin:4px 0 8px}
+.atmosphere-story .astra-audio[aria-pressed=true] {background:#ccf2ad;color:#10291d}
+.astra-smoke {display:flex;align-items:center;gap:8px;font-size:13px;color:#e5f5e8;cursor:pointer;margin:10px 0}
+.astra-smoke input {width:16px;height:16px;accent-color:#ccefae}
+.astra-portrait {position:absolute;left:6%;top:50%;width:clamp(120px,25%,235px);max-height:60%;transform:translateY(-50%);z-index:1;pointer-events:none;filter:drop-shadow(0 8px 15px #08151255)}
+@media(prefers-reduced-motion:no-preference){
+ .astra-fit {animation:fit-mask .75s cubic-bezier(.22,.72,.26,1) both}
+ @keyframes fit-mask {from{opacity:0;transform:translate(32px,32px)}to{opacity:1;transform:none}}
+}
+@media(max-width:540px){
+ .astra-panel .astra-skies button {flex:1;padding:0 4px;font-size:12px}
+ .atmosphere-story .astra-night {top:61px;right:16px;font-size:12px}
+}
